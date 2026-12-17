@@ -14,6 +14,7 @@ import NavLink from "./nav-link";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -85,14 +86,17 @@ export default function Navbar() {
           .toUpperCase()}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 rounded-xl">
-        <DropdownMenuLabel className="truncate font-normal">
-          <span className="block truncate font-semibold text-heading">
-            {session.user.name || "Account"}
-          </span>
-          <span className="block truncate text-xs text-muted-foreground">
-            {session.user.email}
-          </span>
-        </DropdownMenuLabel>
+        {/* Base UI's GroupLabel needs a Menu.Group context */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="truncate font-normal">
+            <span className="block truncate font-semibold text-heading">
+              {session.user.name || "Account"}
+            </span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {session.user.email}
+            </span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           render={<Link href="/dashboard" />}
