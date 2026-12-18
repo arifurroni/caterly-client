@@ -7,25 +7,31 @@ import {
   Check,
   Clock,
   Star,
+  User,
   Users,
+  UtensilsCrossed,
 } from "lucide-react";
-import { CATEGORY_LABELS, fetchPackageBySlug } from "@/lib/packages-api";
+import {
+  CATEGORY_LABELS,
+  fetchPackage,
+  formatGuestRange,
+} from "@/lib/packages-api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ id: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { id } = await params;
   try {
-    const pkg = await fetchPackageBySlug(slug);
+    const pkg = await fetchPackage(id);
     if (!pkg) return { title: "Package not found - Caterly" };
     return {
       title: `${pkg.name} - Caterly`,
-      description: pkg.tagline,
+      description: pkg.tagline || pkg.description.slice(0, 160),
     };
   } catch {
     return { title: "Package - Caterly" };
@@ -33,11 +39,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function PackageDetailsPage({ params }: PageProps) {
-  const { slug } = await params;
+  const { id } = await params;
 
-  // 404 -> not-found.tsx
-  const pkg = await fetchPackageBySlug(slug);
+  // Accepts a MongoDB _id or a slug -> 404 -> not-found.tsx
+  const pkg = await fetchPackage(id);
   if (!pkg) notFound();
+
+  const managerName = pkg.manager?.name || "Caterly Culinary Team";
+  const listedOn = pkg.createdAt
+    ? new Date(pkg.createdAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    : null;
 
   return (
     <div className="bg-background">
@@ -87,17 +102,23 @@ export default async function PackageDetailsPage({ params }: PageProps) {
           <h1 className="font-display text-3xl font-semibold tracking-tight text-heading sm:text-4xl">
             {pkg.name}
           </h1>
-          <p className="mt-2 text-lg text-body/85">{pkg.tagline}</p>
+          {pkg.tagline && <p className="mt-2 text-lg text-body/85">{pkg.tagline}</p>}
 
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-body/80">
             <span className="inline-flex items-center gap-1.5">
               <Users className="h-4 w-4 text-brand" aria-hidden />
-              {pkg.minGuests} - {pkg.maxGuests} guests
+              {formatGuestRange(pkg)} guests
             </span>
             {pkg.servingTime && (
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-4 w-4 text-brand" aria-hidden />
                 {pkg.servingTime}
+              </span>
+            )}
+            {listedOn && (
+              <span className="inline-flex items-center gap-1.5">
+                <Star className="h-4 w-4 text-brand" aria-hidden />
+                Listed {listedOn}
               </span>
             )}
           </div>
@@ -142,7 +163,7 @@ export default async function PackageDetailsPage({ params }: PageProps) {
             </>
           )}
 
-          {/* Menu */}
+          {/* Sample menu (website seed data) */}
           {pkg.menu?.length > 0 && (
             <>
               <h2 className="mt-10 font-display text-xl font-semibold text-heading">
@@ -173,6 +194,67 @@ export default async function PackageDetailsPage({ params }: PageProps) {
               </div>
             </>
           )}
+
+          {/* Included menu items (management API data) */}
+          {pkg.menuItems && pkg.menuItems.length > 0 && (
+            <>
+              <h2 className="mt-10 font-display text-xl font-semibold text-heading">
+                Included menu items
+              </h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {pkg.menuItems.map((item) => (
+                  <div
+                    key={item.name}
+                    className="flex gap-4 rounded-2xl border border-border bg-card p-4"
+                  >
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+                      {item.image ? (
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          fill
+                          sizes="64px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center text-brand">
+                          <UtensilsCrossed className="h-6 w-6" aria-hidden />
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-display text-sm font-semibold text-heading">
+                          {item.name}
+                        </h3>
+                        <Badge
+                          variant="outline"
+                          className="rounded-full px-2 text-[11px] text-brand"
+                        >
+                          {item.category}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* Additional information */}
+          {pkg.additionalInformation && (
+            <>
+              <h2 className="mt-10 font-display text-xl font-semibold text-heading">
+                Additional information
+              </h2>
+              <p className="mt-4 leading-relaxed text-body/90">
+                {pkg.additionalInformation}
+              </p>
+            </>
+          )}
         </div>
 
         {/* Booking card */}
@@ -189,9 +271,7 @@ export default async function PackageDetailsPage({ params }: PageProps) {
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Guests</dt>
-                <dd className="font-medium text-heading">
-                  {pkg.minGuests} - {pkg.maxGuests}
-                </dd>
+                <dd className="font-medium text-heading">{formatGuestRange(pkg)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Service</dt>
@@ -207,6 +287,17 @@ export default async function PackageDetailsPage({ params }: PageProps) {
                 </dd>
               </div>
             </dl>
+
+            {/* Manager information */}
+            <div className="mt-5 rounded-xl bg-muted/60 p-4">
+              <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+                Package manager
+              </p>
+              <p className="mt-2 flex items-center gap-2 text-sm font-medium text-heading">
+                <User className="h-4 w-4 shrink-0 text-brand" aria-hidden />
+                {managerName}
+              </p>
+            </div>
 
             <Button
               render={<Link href={`/contact?package=${pkg.slug}`} />}

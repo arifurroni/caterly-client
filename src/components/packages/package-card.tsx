@@ -2,18 +2,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, Star, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { CATEGORY_LABELS, type CateringPackage } from "@/lib/packages-api";
 
 /**
  * Reusable package card - used on Home and the Packages page.
  * Pure server component (no hooks) so it can render anywhere.
+ * Navigation happens only through the "View Details" button so the
+ * card can host other content without nested interactive elements.
  */
 export default function PackageCard({ pkg }: { pkg: CateringPackage }) {
+  const minimumGuests = pkg.minimumGuests ?? pkg.minGuests;
+
   return (
-    <Link
-      href={`/packages/${pkg.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10"
-    >
+    <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
       {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden">
         <Image
@@ -44,12 +46,14 @@ export default function PackageCard({ pkg }: { pkg: CateringPackage }) {
         <h3 className="font-display text-lg font-semibold text-heading transition group-hover:text-brand">
           {pkg.name}
         </h3>
-        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{pkg.tagline}</p>
+        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+          {pkg.description}
+        </p>
 
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-body/80">
           <span className="inline-flex items-center gap-1">
             <Users className="h-3.5 w-3.5 text-brand" aria-hidden />
-            {pkg.minGuests}-{pkg.maxGuests} guests
+            Min {minimumGuests} guests
           </span>
           {pkg.servingTime && (
             <span className="inline-flex items-center gap-1">
@@ -67,15 +71,19 @@ export default function PackageCard({ pkg }: { pkg: CateringPackage }) {
               <span className="text-sm font-normal text-muted-foreground">/person</span>
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 text-sm font-medium text-brand">
-            Details
+          <Button
+            render={<Link href={`/packages/${pkg.slug}`} />}
+            variant="outline"
+            className="rounded-full border-brand/30 px-4 text-brand hover:bg-brand hover:text-white"
+          >
+            View Details
             <ArrowRight
-              className="h-4 w-4 transition group-hover:translate-x-1"
+              className="ml-1.5 h-4 w-4 transition group-hover:translate-x-1"
               aria-hidden
             />
-          </span>
+          </Button>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
