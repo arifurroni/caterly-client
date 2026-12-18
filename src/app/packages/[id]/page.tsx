@@ -19,6 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import BookingForm from "@/components/packages/booking-form";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -255,6 +256,29 @@ export default async function PackageDetailsPage({ params }: PageProps) {
               </p>
             </>
           )}
+
+          {/* Booking form */}
+          <section
+            id="book"
+            className="mt-12 rounded-3xl border border-border bg-surface p-6 sm:p-8"
+          >
+            <h2 className="font-display text-xl font-semibold text-heading">
+              Book this package
+            </h2>
+            <p className="mt-2 text-sm text-body/80">
+              Tell us about your event - it stays Pending until{" "}
+              {managerName} confirms the date. The total is calculated from
+              this package&apos;s price per person.
+            </p>
+            <div className="mt-6">
+              <BookingForm
+                packageId={String(pkg._id)}
+                minGuests={pkg.minimumGuests ?? pkg.minGuests}
+                maxGuests={pkg.maxGuests}
+                pricePerPerson={pkg.pricePerPerson}
+              />
+            </div>
+          </section>
         </div>
 
         {/* Booking card */}
