@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { io } from "next/cache";
 import { ArrowRight } from "lucide-react";
 import { fetchPackages } from "@/lib/packages-api";
 import PackageCard from "@/components/packages/package-card";
@@ -14,6 +15,12 @@ import { Button } from "@/components/ui/button";
  * - empty     -> friendly empty state
  */
 async function FeaturedPackageList() {
+  // Defer the backend read to request time. Next's fetch instrumentation reads
+  // the clock, which Cache Components rejects while prerendering (blocking
+  // route error on Date.now()). The Suspense above keeps the static shell
+  // intact; io() resolves immediately on real requests.
+  await io();
+
   // Fetch first, render after - avoids JSX inside try/catch
   const packages = await fetchPackages({ featured: true }).catch(() => null);
 

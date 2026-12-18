@@ -7,7 +7,7 @@ import { jwt } from "better-auth/plugins";
 // never hardcode it. `process.env.DB_URI` only works in server code
 // (this file is only ever imported by route handlers / server code).
 const client = new MongoClient(process.env.DB_URI as string);
-const db = client.db();
+const db = client.db("test");
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
