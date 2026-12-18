@@ -107,7 +107,7 @@ export default function Navbar() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onSelect={handleSignOut}
+          onClick={handleSignOut}
           disabled={signingOut}
           className="cursor-pointer text-destructive focus:text-destructive"
         >
