@@ -68,7 +68,7 @@ export default async function PackageDetailsPage({ params }: PageProps) {
             All packages
           </Link>
 
-          <div className="relative mt-5 aspect-[16/7] overflow-hidden rounded-3xl border border-border">
+          <div className="relative mt-5 aspect-16/7 overflow-hidden rounded-3xl border border-border">
             <Image
               src={pkg.image}
               alt={pkg.name}
@@ -77,7 +77,7 @@ export default async function PackageDetailsPage({ params }: PageProps) {
               sizes="(max-width: 1280px) 100vw, 1200px"
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/45 via-black/10 to-transparent" />
             <div className="absolute bottom-5 left-5 flex flex-wrap items-center gap-2">
               <Badge className="rounded-full bg-white/95 text-heading hover:bg-white">
                 {CATEGORY_LABELS[pkg.category]}

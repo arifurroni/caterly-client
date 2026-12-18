@@ -272,6 +272,8 @@ export default function BookingForm({
                 year: "numeric",
                 month: "short",
                 day: "numeric",
+                // stored as UTC midnight of the chosen calendar day
+                timeZone: "UTC",
               })}
             </dd>
           </div>
