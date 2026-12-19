@@ -50,6 +50,66 @@ interface ApiResponse<T> {
   errors?: string[];
 }
 
+/**
+ * Shared helper for the dashboard's read/cancel endpoints - same
+ * flow as createBooking (JWT + credentials + BookingApiError).
+ */
+async function bookingFetch<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const token = await getAuthToken();
+  if (!token) {
+    throw new BookingApiError("Please log in to view your bookings", 401);
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+      ...(options.headers || {}),
+    },
+  });
+
+  const body: ApiResponse<T> | null = await res.json().catch(() => null);
+
+  if (!res.ok || !body?.success) {
+    throw new BookingApiError(
+      body?.message || `Request failed (${res.status})`,
+      res.status,
+      body?.errors ?? []
+    );
+  }
+
+  return body.data;
+}
+
+/**
+ * All bookings visible to the logged-in user. The backend scopes the
+ * list by JWT (a customer only ever gets their own bookings).
+ */
+export async function fetchBookings(): Promise<Booking[]> {
+  return bookingFetch<Booking[]>("/api/bookings");
+}
+
+/** Single booking by id. 404/403 arrive as BookingApiError with status. */
+export async function fetchBooking(id: string): Promise<Booking> {
+  return bookingFetch<Booking>(`/api/bookings/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Cancel a booking. Backend allows customers to cancel their OWN
+ * booking while it is still Pending (409 otherwise).
+ */
+export async function cancelBooking(id: string): Promise<Booking> {
+  return bookingFetch<Booking>(
+    `/api/bookings/${encodeURIComponent(id)}/cancel`,
+    { method: "PATCH" }
+  );
+}
+
 /** Error with the HTTP status + server validation messages attached. */
 export class BookingApiError extends Error {
   readonly status: number;
