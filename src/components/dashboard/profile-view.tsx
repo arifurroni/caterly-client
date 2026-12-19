@@ -3,6 +3,9 @@
 /**
  * Profile management: update display name and change password via
  * BetterAuth (the Express backend is not involved in auth).
+ *
+ * `heading={false}` hides the page heading so the manager profile can
+ * reuse these two cards under its own heading (default: shown).
  */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -47,7 +50,7 @@ export function ProfileSkeleton() {
   );
 }
 
-export default function ProfileView() {
+export default function ProfileView({ heading = true }: { heading?: boolean }) {
   const { data: session, isPending, refetch } = authClient.useSession();
   const router = useRouter();
 
@@ -146,14 +149,16 @@ export default function ProfileView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold text-heading sm:text-3xl">
-          Profile
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage your account details and password.
-        </p>
-      </div>
+      {heading ? (
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-heading sm:text-3xl">
+            Profile
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Manage your account details and password.
+          </p>
+        </div>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Account summary + display name */}
